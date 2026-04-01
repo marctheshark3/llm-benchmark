@@ -10,7 +10,7 @@ import os
 import sys
 from pathlib import Path
 
-PORT = int(os.environ.get("PORT", 8080))
+PORT = int(os.environ.get("PORT", 9090))
 BASE_DIR = Path(__file__).parent
 DASHBOARD_DIR = BASE_DIR / "dashboard"
 RESULTS_DIR = BASE_DIR / "results"
@@ -75,8 +75,11 @@ class BenchmarkHandler(http.server.SimpleHTTPRequestHandler):
 
     def log_message(self, format, *args):
         """Quieter logging — only show non-200 or API requests."""
-        status = args[1] if len(args) > 1 else ""
-        if "/api/" in args[0] or str(status) != "200":
+        try:
+            formatted = format % args
+            if "/api/" in formatted or "200" not in formatted:
+                super().log_message(format, *args)
+        except Exception:
             super().log_message(format, *args)
 
 

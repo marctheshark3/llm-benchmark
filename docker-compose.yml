@@ -1,0 +1,8 @@
+services:
+  dashboard:
+    build: .
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./results:/app/results
+    restart: unless-stopped
