@@ -1,0 +1,114 @@
+{
+  "categories": {
+    "short_qa": {
+      "description": "Quick factual questions (~20 tokens input)",
+      "prompts": [
+        {
+          "name": "capital_city",
+          "prompt": "What is the capital of France and what is it known for?"
+        },
+        {
+          "name": "science_fact",
+          "prompt": "Explain what causes the northern lights in two sentences."
+        },
+        {
+          "name": "definition",
+          "prompt": "What is the difference between a virus and a bacterium?"
+        }
+      ]
+    },
+    "reasoning": {
+      "description": "Math and logic problems (~50-100 tokens input)",
+      "prompts": [
+        {
+          "name": "logic_puzzle",
+          "prompt": "A farmer has 17 sheep. All but 9 run away. How many sheep does the farmer have left? Explain your reasoning step by step."
+        },
+        {
+          "name": "math_word_problem",
+          "prompt": "A train leaves Station A at 9:00 AM traveling at 60 mph. Another train leaves Station B, 300 miles away, at 10:00 AM traveling toward Station A at 90 mph. At what time do they meet? Show your work."
+        },
+        {
+          "name": "sequence",
+          "prompt": "What is the next number in this sequence: 2, 6, 14, 30, 62, ? Explain the pattern you identified."
+        },
+        {
+          "name": "probability",
+          "prompt": "You have a bag with 5 red balls, 3 blue balls, and 2 green balls. If you draw 3 balls without replacement, what is the probability that you get exactly one of each color? Show your calculation."
+        }
+      ]
+    },
+    "code": {
+      "description": "Code generation tasks (~30-60 tokens input)",
+      "prompts": [
+        {
+          "name": "fibonacci",
+          "prompt": "Write a Python function that returns the nth Fibonacci number using memoization. Include type hints and a docstring."
+        },
+        {
+          "name": "binary_search",
+          "prompt": "Implement a binary search function in Python that returns the index of a target value in a sorted list, or -1 if not found. Handle edge cases."
+        },
+        {
+          "name": "linked_list",
+          "prompt": "Write a Python class for a singly linked list with methods for append, prepend, delete by value, and a __str__ method for display."
+        },
+        {
+          "name": "api_endpoint",
+          "prompt": "Write a REST API endpoint using FastAPI that accepts a JSON body with 'text' and 'language' fields, translates the text (mock the translation), and returns the result with proper error handling."
+        }
+      ]
+    },
+    "creative": {
+      "description": "Creative writing and story generation (~40 tokens input)",
+      "prompts": [
+        {
+          "name": "short_story",
+          "prompt": "Write a short science fiction story (about 200 words) about an astronaut who discovers that stars are actually living beings."
+        },
+        {
+          "name": "poem",
+          "prompt": "Write a haiku collection (5 haikus) about the journey of a raindrop from cloud to ocean."
+        },
+        {
+          "name": "dialogue",
+          "prompt": "Write a witty dialogue between a time traveler from the year 1200 and a modern smartphone. Make it humorous but thought-provoking."
+        }
+      ]
+    },
+    "summarization": {
+      "description": "Long passage summarization (~500+ tokens input, tests prefill)",
+      "prompts": [
+        {
+          "name": "technical_summary",
+          "prompt": "Summarize the following technical description in 3 bullet points:\n\nLarge Language Models (LLMs) are a class of artificial intelligence models that have been trained on vast amounts of text data to understand and generate human-like text. These models are based on the transformer architecture, which was introduced in the seminal paper 'Attention Is All You Need' by Vaswani et al. in 2017. The transformer architecture relies on a mechanism called self-attention, which allows the model to weigh the importance of different parts of the input when generating each part of the output.\n\nThe training process for LLMs typically involves two main phases: pre-training and fine-tuning. During pre-training, the model is exposed to enormous datasets consisting of text from books, websites, academic papers, and other sources. The model learns to predict the next token in a sequence, which helps it develop a broad understanding of language, facts, reasoning patterns, and even some degree of common sense. This phase requires significant computational resources, often involving thousands of GPUs running for weeks or months.\n\nFine-tuning is the second phase, where the pre-trained model is adapted to specific tasks or domains. This can involve supervised fine-tuning (SFT) where the model is trained on examples of desired input-output pairs, reinforcement learning from human feedback (RLHF) where human preferences guide the model's behavior, or direct preference optimization (DPO) which simplifies the RLHF process. Fine-tuning requires far fewer computational resources than pre-training but is crucial for making the model useful and safe for specific applications.\n\nRecent advances in LLMs include techniques like mixture of experts (MoE), which allows models to be much larger while keeping computational costs manageable by only activating a subset of the model's parameters for each input. Other innovations include improved tokenization methods, longer context windows that allow models to process more text at once, and various quantization techniques that reduce the model's memory footprint without significantly impacting quality."
+        },
+        {
+          "name": "article_summary",
+          "prompt": "Read the following article and provide a concise summary with key takeaways:\n\nThe global semiconductor industry is undergoing a massive transformation driven by the convergence of artificial intelligence, geopolitical tensions, and the push for domestic chip manufacturing. The United States, European Union, Japan, South Korea, and China have all announced major investment programs aimed at building or expanding domestic semiconductor fabrication capabilities.\n\nThe U.S. CHIPS and Science Act, signed into law in 2022, allocated $52.7 billion in subsidies for semiconductor manufacturing and research. This legislation was motivated by concerns about the concentration of advanced chip manufacturing in Taiwan, particularly at Taiwan Semiconductor Manufacturing Company (TSMC), which produces over 90% of the world's most advanced chips. The strategic vulnerability of relying on a single geographic location for critical technology components has prompted nations worldwide to diversify their supply chains.\n\nTSMC itself has responded by announcing plans to build multiple fabrication plants outside Taiwan, including facilities in Arizona, Japan, and Germany. Intel has launched its IDM 2.0 strategy, aiming to become a major foundry for other chip designers while continuing to manufacture its own processors. Samsung is expanding its foundry operations in Texas.\n\nThe AI boom has further accelerated demand for advanced semiconductors. NVIDIA's GPU products, manufactured by TSMC, have become the backbone of AI training infrastructure. The company's data center revenue has grown exponentially, driven by demand from cloud providers, enterprises, and governments building AI capabilities. This has created a virtuous cycle where increased AI investment drives semiconductor demand, which in turn drives more investment in manufacturing capacity.\n\nHowever, challenges remain. Building a new semiconductor fabrication plant costs between $10-20 billion and takes 3-5 years. The industry also faces a shortage of skilled workers, particularly process engineers and technicians with experience in advanced manufacturing nodes. Environmental concerns about water usage and chemical waste from chip fabrication are also growing, particularly in drought-prone regions where new plants are being built."
+        },
+        {
+          "name": "dense_summary",
+          "prompt": "Provide a one-paragraph executive summary of the following:\n\nQuantum computing represents a fundamentally different approach to computation compared to classical computers. While classical computers use bits that can be either 0 or 1, quantum computers use quantum bits, or qubits, which can exist in a superposition of both states simultaneously. This property, combined with quantum entanglement and quantum interference, allows quantum computers to process certain types of problems exponentially faster than classical computers.\n\nThe current state of quantum computing is often described as the Noisy Intermediate-Scale Quantum (NISQ) era. Today's quantum computers have between 50 and 1,000+ qubits, but these qubits are prone to errors caused by environmental interference, a problem known as decoherence. Error correction is one of the biggest challenges in the field, as it requires many physical qubits to create a single logical qubit that can reliably perform computations. Current estimates suggest that millions of physical qubits may be needed for fault-tolerant quantum computing.\n\nDespite these limitations, quantum computing has shown promise in several areas. Quantum simulation, where quantum computers model molecular and chemical interactions, could revolutionize drug discovery and materials science. Quantum optimization algorithms could improve logistics, financial modeling, and supply chain management. Quantum machine learning is an emerging field that explores how quantum computing might accelerate AI training and inference.\n\nMajor technology companies including IBM, Google, Microsoft, and Amazon are investing heavily in quantum computing research and development. IBM has outlined a roadmap to build a 100,000-qubit system by 2033. Google achieved 'quantum supremacy' in 2019 by performing a calculation that would take classical supercomputers thousands of years. Startups like IonQ, Rigetti, and PsiQuantum are also making significant progress with different qubit technologies including trapped ions, superconducting circuits, and photonic approaches.\n\nThe implications for cybersecurity are particularly significant. Quantum computers could potentially break many of the encryption algorithms currently used to secure internet communications, financial transactions, and government secrets. This has led to a global effort to develop and standardize post-quantum cryptography algorithms that would be resistant to quantum attacks. NIST has already selected several candidate algorithms for standardization, and organizations are beginning to plan their migration to quantum-resistant encryption."
+        }
+      ]
+    },
+    "instruction": {
+      "description": "Multi-step task instructions (~100 tokens input)",
+      "prompts": [
+        {
+          "name": "data_pipeline",
+          "prompt": "Describe step-by-step how to set up a data pipeline that: 1) Reads CSV files from an S3 bucket, 2) Cleans and validates the data, 3) Transforms it into a star schema, 4) Loads it into a PostgreSQL database, 5) Sets up incremental updates. Include technology recommendations for each step."
+        },
+        {
+          "name": "deploy_guide",
+          "prompt": "Write a detailed guide for deploying a Python web application to production. Cover: choosing between containers and VMs, setting up CI/CD, configuring HTTPS, implementing health checks, setting up monitoring and alerting, and handling database migrations. Recommend specific tools for each step."
+        },
+        {
+          "name": "security_audit",
+          "prompt": "Create a comprehensive security audit checklist for a web application. Organize it into categories: authentication, authorization, data protection, API security, infrastructure, and monitoring. For each item, explain what to check and why it matters."
+        }
+      ]
+    }
+  }
+}

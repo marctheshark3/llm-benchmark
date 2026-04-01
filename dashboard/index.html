@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Benchmark — Neon Observatory</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://d3js.org/d3.v7.min.js" integrity="sha384-1Jf8KExNhkr9GEHJiJp6v7ykbXqJhUNDSTufSD7fZiG6an1VLzEhyR5FPbsXBDs" crossorigin="anonymous"></script>
+</head>
+<body>
+    <!-- Star particle background -->
+    <canvas id="stars-canvas"></canvas>
+
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-title">
+                <div class="logo-glow"></div>
+                <h1>LLM Benchmark</h1>
+                <span class="subtitle">Neon Observatory</span>
+            </div>
+            <div class="header-meta" id="header-meta">
+                <span class="meta-chip" id="meta-gpu">GPU: —</span>
+                <span class="meta-chip" id="meta-ollama">Ollama: —</span>
+                <span class="meta-chip" id="meta-date">Date: —</span>
+            </div>
+        </header>
+
+        <!-- Controls Bar -->
+        <section class="controls glass-panel">
+            <div class="control-group">
+                <label>Models</label>
+                <div class="model-chips" id="model-chips"></div>
+            </div>
+            <div class="control-group">
+                <label>Category</label>
+                <select id="category-filter" class="neon-select">
+                    <option value="all">All Categories</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>Metric</label>
+                <select id="metric-selector" class="neon-select">
+                    <option value="generation_tps">Generation (tok/s)</option>
+                    <option value="prefill_tps">Prefill (tok/s)</option>
+                    <option value="overall_tps">Overall (tok/s)</option>
+                    <option value="ttft_ms">Time to First Token (ms)</option>
+                    <option value="total_latency_ms">Total Latency (ms)</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>Benchmark Run</label>
+                <select id="run-selector" class="neon-select"></select>
+            </div>
+        </section>
+
+        <!-- Hero: Speed Gauges -->
+        <section class="section">
+            <h2 class="section-title">
+                <span class="title-icon">⚡</span>
+                Speed Gauges
+                <span class="title-desc">— tokens per second by model</span>
+            </h2>
+            <div class="gauges-grid" id="gauges-container"></div>
+        </section>
+
+        <!-- Racing Bars -->
+        <section class="section">
+            <h2 class="section-title">
+                <span class="title-icon">🏁</span>
+                Token Derby
+                <span class="title-desc">— model performance race</span>
+            </h2>
+            <div class="glass-panel chart-panel">
+                <div id="racing-bars" class="chart-container"></div>
+            </div>
+        </section>
+
+        <!-- Two-column: Radar + Heatmap -->
+        <section class="section grid-two">
+            <div>
+                <h2 class="section-title">
+                    <span class="title-icon">🧬</span>
+                    Model DNA
+                    <span class="title-desc">— multi-metric profile</span>
+                </h2>
+                <div class="glass-panel chart-panel">
+                    <div id="radar-chart" class="chart-container"></div>
+                </div>
+            </div>
+            <div>
+                <h2 class="section-title">
+                    <span class="title-icon">🔥</span>
+                    Performance Matrix
+                    <span class="title-desc">— category heatmap</span>
+                </h2>
+                <div class="glass-panel chart-panel">
+                    <div id="heatmap" class="chart-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scatter Plot -->
+        <section class="section">
+            <h2 class="section-title">
+                <span class="title-icon">🎯</span>
+                TTFT vs Generation Speed
+                <span class="title-desc">— ideal: low TTFT, high gen speed</span>
+            </h2>
+            <div class="glass-panel chart-panel">
+                <div id="scatter-plot" class="chart-container"></div>
+            </div>
+        </section>
+
+        <!-- Timeline -->
+        <section class="section" id="timeline-section" style="display:none;">
+            <h2 class="section-title">
+                <span class="title-icon">📈</span>
+                Performance Timeline
+                <span class="title-desc">— trends across benchmark runs</span>
+            </h2>
+            <div class="glass-panel chart-panel">
+                <div id="timeline" class="chart-container"></div>
+            </div>
+        </section>
+
+        <!-- Raw Data Table -->
+        <section class="section">
+            <h2 class="section-title">
+                <span class="title-icon">📊</span>
+                Detailed Results
+                <span class="title-desc">— all metrics at a glance</span>
+            </h2>
+            <div class="glass-panel">
+                <div class="table-scroll">
+                    <table class="data-table" id="results-table">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Category</th>
+                                <th>Prompt</th>
+                                <th>TTFT (ms)</th>
+                                <th>Prefill (tok/s)</th>
+                                <th>Gen Speed (tok/s)</th>
+                                <th>Overall (tok/s)</th>
+                                <th>Latency (ms)</th>
+                                <th>Prompt Tokens</th>
+                                <th>Output Tokens</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>LLM Benchmark Suite — Built for local hardware testing</p>
+        </footer>
+    </div>
+
+    <!-- No data overlay -->
+    <div class="no-data-overlay" id="no-data-overlay">
+        <div class="no-data-content glass-panel">
+            <div class="no-data-icon">🔭</div>
+            <h2>No Benchmark Data Found</h2>
+            <p>Run a benchmark first to see results here:</p>
+            <code>python benchmark.py --models qwen2.5:7b --iterations 3</code>
+            <p class="no-data-hint">Or load sample data for a preview:</p>
+            <button class="neon-button" id="load-sample-btn">Load Sample Data</button>
+        </div>
+    </div>
+
+    <script src="gauges.js"></script>
+    <script src="charts.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
