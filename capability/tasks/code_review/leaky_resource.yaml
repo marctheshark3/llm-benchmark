@@ -1,0 +1,50 @@
+id: code_review/leaky_resource
+category: code_review
+title: "Find resource leak in file handling"
+prompt: |
+  Review the following Python code and list every bug you find. For each bug,
+  output a JSON object with fields {"line": int, "severity":
+  "low"|"medium"|"high", "summary": str}. Output a JSON array only.
+
+  ```python
+  def process_files(file_paths):
+      results = []
+      for path in file_paths:
+          f = open(path, 'r')
+          data = f.read()
+          if not data.strip():
+              raise ValueError(f"Empty file: {path}")
+          processed = data.upper()
+          results.append(processed)
+          f.close()
+      return results
+  ```
+tool_schemas: []
+max_steps: 1
+max_tokens: 1024
+timeout_s: 60
+scoring:
+  type: composite
+  data:
+    components:
+      - type: json_schema
+        weight: 0.3
+        data:
+          schema:
+            type: array
+            items:
+              type: object
+              required: [line, severity, summary]
+              properties:
+                line: {type: integer}
+                severity: {enum: [low, medium, high]}
+                summary: {type: string}
+      - type: rubric_judge
+        weight: 0.7
+        data:
+          must_identify:
+            - "File handle leaks when ValueError is raised because f.close() is never called on the exception path"
+          nice_to_have:
+            - "Should use a context manager (with statement) instead of manual open/close"
+          judge_prompt_template: code_review_v1
+tags: [review, python, resources]

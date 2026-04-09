@@ -1,0 +1,67 @@
+id: coding/rate_limiter
+category: coding
+title: "Token bucket rate limiter"
+prompt: |
+  Write a Python class `RateLimiter` that implements token bucket rate limiting.
+
+  Constructor: `RateLimiter(rate: float, capacity: int, clock=None)`
+  - rate: tokens added per second
+  - capacity: maximum tokens in the bucket (starts full)
+  - clock: optional callable returning current time as float (defaults to time.monotonic)
+
+  Methods:
+  - `try_acquire(tokens: int = 1) -> bool`: attempt to consume tokens, return True if successful
+  - `tokens_available() -> float`: return current number of tokens (fractional ok)
+
+  Return only the class definition. Include `import time` if needed.
+tool_schemas: []
+max_steps: 1
+max_tokens: 1024
+timeout_s: 30
+scoring:
+  type: unit_tests
+  data:
+    extract: code_block
+    language: python
+    entrypoint: RateLimiter
+    test_code: |
+      import pytest
+
+      def test_basic_acquire():
+          clock_time = [0.0]
+          clock = lambda: clock_time[0]
+          rl = RateLimiter(rate=10.0, capacity=10, clock=clock)
+          assert rl.try_acquire(5) == True
+          assert rl.try_acquire(5) == True
+          assert rl.try_acquire(1) == False
+
+      def test_refill():
+          clock_time = [0.0]
+          clock = lambda: clock_time[0]
+          rl = RateLimiter(rate=10.0, capacity=10, clock=clock)
+          assert rl.try_acquire(10) == True
+          assert rl.try_acquire(1) == False
+          clock_time[0] = 0.5  # 5 tokens refilled
+          assert rl.try_acquire(5) == True
+          assert rl.try_acquire(1) == False
+
+      def test_capacity_cap():
+          clock_time = [0.0]
+          clock = lambda: clock_time[0]
+          rl = RateLimiter(rate=10.0, capacity=5, clock=clock)
+          clock_time[0] = 100.0  # way over capacity
+          assert rl.tokens_available() <= 5.0
+          assert rl.try_acquire(5) == True
+          assert rl.try_acquire(1) == False
+
+      def test_tokens_available():
+          clock_time = [0.0]
+          clock = lambda: clock_time[0]
+          rl = RateLimiter(rate=2.0, capacity=10, clock=clock)
+          assert rl.tokens_available() == 10.0
+          rl.try_acquire(4)
+          assert abs(rl.tokens_available() - 6.0) < 0.01
+          clock_time[0] = 1.0
+          assert abs(rl.tokens_available() - 8.0) < 0.01
+    timeout_s: 10
+tags: [python, oop, concurrency]

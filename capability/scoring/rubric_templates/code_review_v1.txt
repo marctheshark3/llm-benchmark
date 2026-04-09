@@ -1,0 +1,30 @@
+You are evaluating a code review response.
+
+## Original Task
+{task_prompt}
+
+## Candidate Response
+{candidate_response}
+
+## Rubric
+
+### Must Identify (critical — each missed item significantly reduces the score):
+{must_identify}
+
+### Nice to Have (bonus — identifying these improves the score but missing them is not penalized heavily):
+{nice_to_have}
+
+### Must NOT (deductions — these indicate incorrect analysis):
+{must_not}
+
+## Instructions
+1. Check if the candidate identified each "Must Identify" item. Be lenient on exact wording — the core insight matters.
+2. Check if the candidate identified any "Nice to Have" items.
+3. Check if the candidate made any "Must NOT" errors.
+4. Assign a score from 0.0 to 1.0:
+   - 1.0: All must-identify items found, no must-not violations
+   - 0.7-0.9: Most must-identify items found
+   - 0.4-0.6: Some must-identify items found
+   - 0.0-0.3: Few or no must-identify items found, or major must-not violations
+
+Output ONLY a JSON object.

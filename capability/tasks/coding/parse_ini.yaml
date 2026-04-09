@@ -1,0 +1,41 @@
+id: coding/parse_ini
+category: coding
+title: "INI file parser"
+prompt: |
+  Write a Python function `parse_ini(text: str) -> dict` that parses a simple
+  INI format string. Rules:
+  - Lines starting with ; or # are comments (ignored)
+  - [section] starts a new section
+  - key=value or key = value sets a key in the current section
+  - Leading/trailing whitespace on keys and values is trimmed
+  - Duplicate keys: last value wins
+  - Keys before any section go under the "" (empty string) key
+  Return a dict of dicts: {section_name: {key: value}}. Return only the function.
+tool_schemas: []
+max_steps: 1
+max_tokens: 1024
+timeout_s: 30
+scoring:
+  type: unit_tests
+  data:
+    extract: code_block
+    language: python
+    entrypoint: parse_ini
+    tests:
+      - input:
+          - ""
+        expect: {}
+      - input:
+          - "[db]\nhost=localhost\nport=5432"
+        expect: {"db": {"host": "localhost", "port": "5432"}}
+      - input:
+          - "; comment\n[app]\nname = MyApp\n# another comment\ndebug = true"
+        expect: {"app": {"name": "MyApp", "debug": "true"}}
+      - input:
+          - "global_key=val\n[section]\nkey=1\nkey=2"
+        expect: {"": {"global_key": "val"}, "section": {"key": "2"}}
+      - input:
+          - "[a]\n  spaced_key  =  spaced_value  "
+        expect: {"a": {"spaced_key": "spaced_value"}}
+    timeout_s: 10
+tags: [python, parsing, strings]

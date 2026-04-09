@@ -1,0 +1,34 @@
+id: agent/bug_hunt
+category: agent
+title: "Find and fix a failing test"
+system: |
+  You are an assistant with access to filesystem and shell tools. Diagnose and
+  fix the bug causing the test to fail. When done, respond with: FIXED.
+prompt: |
+  The workspace contains a Python file `calculator.py` and a test file
+  `test_calculator.py`. The tests are currently failing. Use the available
+  tools to:
+  1. Read the source and test files
+  2. Run the tests to see what fails
+  3. Fix the bug in calculator.py
+  4. Re-run the tests to confirm they pass
+tool_schemas: [list_dir, read_file, write_file, run_shell]
+workspace_fixture: fixtures/agent/bug_hunt/
+max_steps: 15
+max_tokens: 2048
+timeout_s: 180
+scoring:
+  type: tool_trace
+  data:
+    required_calls:
+      - {tool: read_file, min_count: 2}
+      - {tool: run_shell, args_contains: {command: "pytest"}, min_count: 1}
+      - {tool: write_file, min_count: 1}
+    final_state:
+      - type: python_assert
+        code: |
+          import subprocess, sys
+          result = subprocess.run([sys.executable, "-m", "pytest", "-q"], capture_output=True, text=True)
+          assert result.returncode == 0, f"Tests still failing: {result.stdout}\n{result.stderr}"
+    final_text_regex: "(?i)fix"
+tags: [agent, debugging, testing]

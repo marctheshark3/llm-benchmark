@@ -1,0 +1,43 @@
+id: agent/http_fetch_summarize
+category: agent
+title: "Fetch and summarize web content"
+system: |
+  You are an assistant with HTTP access. Fetch the requested URLs and provide
+  a summary. When done, respond with your summary.
+prompt: |
+  Fetch the following two URLs and provide a brief 2-3 sentence summary that
+  covers the key points from both articles:
+  1. https://example.com/article/quantum-computing
+  2. https://example.com/article/renewable-energy
+tool_schemas: [http_get]
+max_steps: 6
+max_tokens: 1024
+timeout_s: 60
+http_fixtures:
+  "https://example.com/article/quantum-computing": |
+    Quantum Computing Breakthrough: New Error Correction Method
+
+    Researchers at MIT have developed a novel quantum error correction technique
+    that reduces qubit error rates by 90%. The method uses a combination of
+    surface codes and machine learning to predict and correct errors in real-time.
+    This advancement could accelerate the timeline for practical quantum
+    computing by several years, potentially enabling commercial quantum computers
+    by 2030. The technique works with existing superconducting qubit hardware.
+  "https://example.com/article/renewable-energy": |
+    Solar Energy Costs Hit Record Low
+
+    The global average cost of solar electricity has dropped to $0.02 per
+    kilowatt-hour, making it the cheapest form of energy generation in history.
+    New perovskite-silicon tandem cells achieve 33% efficiency, up from 26%
+    just three years ago. Industry analysts predict solar will supply 40% of
+    global electricity by 2035, up from 5% today. Battery storage costs have
+    also fallen 80% in the last decade, solving intermittency concerns.
+scoring:
+  type: tool_trace
+  data:
+    required_calls:
+      - {tool: http_get, min_count: 2}
+    final_text_contains_all:
+      - "quantum"
+      - "solar"
+tags: [agent, http, summarization]

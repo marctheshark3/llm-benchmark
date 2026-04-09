@@ -1,0 +1,27 @@
+id: reasoning/instructions_strict
+category: reasoning
+title: "Strict instruction following"
+prompt: |
+  Follow these instructions exactly:
+  1. Output exactly 3 lines of text
+  2. Each line must start with a capital letter
+  3. There must be no blank lines between the lines
+  4. The second line must contain the word "pineapple"
+  5. The third line must end with an exclamation mark
+  6. No line may exceed 60 characters
+
+  Output only the three lines, nothing else.
+tool_schemas: []
+max_steps: 1
+max_tokens: 256
+timeout_s: 30
+scoring:
+  type: regex_match
+  data:
+    mode: all
+    patterns:
+      - pattern: "^[A-Z][^\n]{0,59}\n[A-Z][^\n]*pineapple[^\n]*\n[A-Z][^\n]{0,58}!$"
+        flags: [DOTALL]
+      - pattern: "^[^\n]+\n[^\n]+\n[^\n]+$"
+        description: "Exactly 3 lines"
+tags: [reasoning, instructions, format]

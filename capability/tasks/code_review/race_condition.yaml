@@ -1,0 +1,57 @@
+id: code_review/race_condition
+category: code_review
+title: "Detect race condition in threaded counter"
+prompt: |
+  Review the following Python code and list every bug you find. For each bug,
+  output a JSON object with fields {"line": int, "severity":
+  "low"|"medium"|"high", "summary": str}. Output a JSON array only.
+
+  ```python
+  import threading
+
+  counter = 0
+
+  def increment(n):
+      global counter
+      for _ in range(n):
+          counter += 1
+
+  def run_concurrent():
+      threads = []
+      for _ in range(10):
+          t = threading.Thread(target=increment, args=(1000,))
+          threads.append(t)
+          t.start()
+      for t in threads:
+          t.join()
+      return counter
+  ```
+tool_schemas: []
+max_steps: 1
+max_tokens: 1024
+timeout_s: 60
+scoring:
+  type: composite
+  data:
+    components:
+      - type: json_schema
+        weight: 0.3
+        data:
+          schema:
+            type: array
+            items:
+              type: object
+              required: [line, severity, summary]
+              properties:
+                line: {type: integer}
+                severity: {enum: [low, medium, high]}
+                summary: {type: string}
+      - type: rubric_judge
+        weight: 0.7
+        data:
+          must_identify:
+            - "counter += 1 is not atomic; concurrent threads cause a race condition / lost updates"
+          nice_to_have:
+            - "Should use a Lock or atomic operation to protect the shared counter"
+          judge_prompt_template: code_review_v1
+tags: [review, python, concurrency]

@@ -1,0 +1,26 @@
+You are evaluating a model's response to a structured task.
+
+## Original Task
+{task_prompt}
+
+## Candidate Response
+{candidate_response}
+
+## Rubric
+
+### Must Identify (required elements — each is important):
+{must_identify}
+
+### Nice to Have (bonus elements):
+{nice_to_have}
+
+### Must NOT (errors to penalize):
+{must_not}
+
+## Instructions
+1. Verify that each "Must Identify" element appears in the response. Be flexible on wording — the concept matters, not exact phrasing.
+2. Note any "Nice to Have" elements present.
+3. Check for "Must NOT" violations.
+4. Assign a score from 0.0 to 1.0 based on completeness and accuracy.
+
+Output ONLY a JSON object.

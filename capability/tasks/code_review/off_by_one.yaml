@@ -1,0 +1,50 @@
+id: code_review/off_by_one
+category: code_review
+title: "Find the off-by-one in binary search"
+prompt: |
+  Review the following Python function and list every bug you find. For each
+  bug, output a JSON object with fields {"line": int, "severity":
+  "low"|"medium"|"high", "summary": str}. Output a JSON array only.
+
+  ```python
+  def binary_search(arr, target):
+      lo, hi = 0, len(arr)
+      while lo < hi:
+          mid = (lo + hi) // 2
+          if arr[mid] == target:
+              return mid
+          elif arr[mid] < target:
+              lo = mid
+          else:
+              hi = mid
+      return -1
+  ```
+tool_schemas: []
+max_steps: 1
+max_tokens: 1024
+timeout_s: 60
+scoring:
+  type: composite
+  data:
+    components:
+      - type: json_schema
+        weight: 0.3
+        data:
+          schema:
+            type: array
+            items:
+              type: object
+              required: [line, severity, summary]
+              properties:
+                line: {type: integer}
+                severity: {enum: [low, medium, high]}
+                summary: {type: string}
+      - type: rubric_judge
+        weight: 0.7
+        data:
+          must_identify:
+            - "lo = mid causes infinite loop when arr[mid] < target; should be lo = mid + 1"
+          nice_to_have:
+            - "hi = len(arr) means search space includes index len(arr), but arr[len(arr)] would be out of bounds if reached"
+          judge_prompt_template: code_review_v1
+tags: [review, python, algorithms]

@@ -1,0 +1,40 @@
+id: agent/kv_plan
+category: agent
+title: "Solve constraints using key-value store"
+system: |
+  You are an assistant with access to a key-value store. Use kv_get to read
+  constraint data and kv_set to store your answer. When done, respond: DONE.
+prompt: |
+  The key-value store contains scheduling constraints under the following keys:
+  - "ana_busy": Ana's busy times
+  - "ben_busy": Ben's busy times
+  - "cia_busy": Cia's busy times
+  - "meeting_duration": required meeting length
+  - "window": available time window
+
+  Read all constraints, find a valid 1-hour meeting slot where all three people
+  are free, and store the result under the key "result" as a JSON string with
+  format: {"start": "HH:MM", "end": "HH:MM"}.
+tool_schemas: [kv_get, kv_set, kv_list]
+max_steps: 12
+max_tokens: 1024
+timeout_s: 60
+http_fixtures: {}
+scoring:
+  type: tool_trace
+  data:
+    required_calls:
+      - {tool: kv_get, min_count: 3}
+      - {tool: kv_set, min_count: 1}
+    final_state:
+      - type: kv_check
+        key: result
+        contains_any: ["11:00", "15:00"]
+    final_text_regex: "(?i)done"
+    initial_kv:
+      ana_busy: "09:00-11:00, 14:00-15:00"
+      ben_busy: "12:00-13:00, 16:00-17:00"
+      cia_busy: "09:00-10:00, 13:00-14:30"
+      meeting_duration: "1 hour"
+      window: "09:00-17:00"
+tags: [agent, planning, constraints]

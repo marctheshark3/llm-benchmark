@@ -70,8 +70,28 @@ The Neon Observatory dashboard includes:
 - **Server:** Python stdlib `http.server`
 - **No npm packages** — zero supply-chain dependencies
 
+## Capability Benchmark
+
+In addition to throughput benchmarking, this suite includes a **capability benchmark** that measures what models can *do correctly*:
+
+- **Coding** — write functions validated by hidden unit tests
+- **Agent tool-use** — multi-step tasks requiring tool calls to reach a goal
+- **Code review** — find bugs and security issues in code snippets
+- **Reasoning** — constraint solving with structured JSON output
+
+```bash
+# Run capability benchmark against a local model
+python -m capability.run --provider ollama --model qwen2.5:14b
+
+# Or against Anthropic frontier models
+ANTHROPIC_API_KEY=sk-... python -m capability.run --provider anthropic --model claude-sonnet-4-5
+```
+
+Requires Docker for code execution sandbox. See [`capability/README.md`](capability/README.md) for full docs.
+
 ## Requirements
 
-- Python 3.8+
+- Python 3.8+ (throughput benchmark) / Python 3.10+ (capability benchmark)
 - Ollama running locally (`ollama serve`)
+- Docker (required for capability benchmark code execution)
 - A modern browser for the dashboard

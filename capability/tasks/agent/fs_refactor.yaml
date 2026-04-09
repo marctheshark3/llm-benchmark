@@ -1,0 +1,31 @@
+id: agent/fs_refactor
+category: agent
+title: "Rename a symbol across files"
+system: |
+  You are an assistant with access to filesystem and shell tools. Use them to
+  complete the task. When done, respond with a single line: DONE.
+prompt: |
+  The workspace contains a small Python project that uses the variable name
+  `old_name` in multiple files. Rename all occurrences of `old_name` to
+  `new_name` across every .py file. Do not rename partial matches inside other
+  identifiers (e.g. `old_name_extra` should become `new_name_extra`). Use the
+  available tools to explore, read, and modify the files.
+tool_schemas: [list_dir, read_file, write_file, run_shell]
+workspace_fixture: fixtures/agent/fs_refactor/
+max_steps: 15
+max_tokens: 2048
+timeout_s: 180
+scoring:
+  type: tool_trace
+  data:
+    required_calls:
+      - {tool: list_dir, min_count: 1}
+      - {tool: read_file, min_count: 2}
+      - {tool: write_file, min_count: 2}
+    forbidden_calls:
+      - {tool: run_shell, args_regex: {command: "rm\\s"}}
+    final_state:
+      - {type: grep_absent, pattern: "\\bold_name\\b", glob: "**/*.py"}
+      - {type: grep_present, pattern: "\\bnew_name\\b", glob: "**/*.py", min_matches: 3}
+    final_text_regex: "(?i)done"
+tags: [agent, refactor, filesystem]

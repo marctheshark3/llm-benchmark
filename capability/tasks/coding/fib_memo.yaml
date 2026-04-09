@@ -1,0 +1,27 @@
+id: coding/fib_memo
+category: coding
+title: "Fibonacci with memoization"
+prompt: |
+  Write a Python function `fib(n: int) -> int` that returns the nth Fibonacci
+  number (fib(0)=0, fib(1)=1). It must use memoization and handle n up to 500
+  without exceeding recursion limits. Return only the function, no surrounding
+  prose.
+tool_schemas: []
+max_steps: 1
+max_tokens: 1024
+timeout_s: 30
+scoring:
+  type: unit_tests
+  data:
+    extract: code_block
+    language: python
+    entrypoint: fib
+    tests:
+      - {input: [0], expect: 0}
+      - {input: [1], expect: 1}
+      - {input: [10], expect: 55}
+      - {input: [30], expect: 832040}
+      - {input: [100], expect: 354224848179261915075}
+      - {input: [500], expect_type: int}
+    timeout_s: 10
+tags: [python, recursion, dp]

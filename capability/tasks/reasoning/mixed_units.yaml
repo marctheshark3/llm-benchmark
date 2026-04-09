@@ -1,0 +1,35 @@
+id: reasoning/mixed_units
+category: reasoning
+title: "Mixed unit conversion calculation"
+prompt: |
+  A recipe calls for 2.5 cups of flour. You have a bag with 1 kilogram of flour.
+  If 1 cup of flour weighs approximately 125 grams, how many grams of flour
+  will remain in the bag after measuring out the recipe amount?
+
+  Return a JSON object: {"value": <number>, "unit": "grams", "reasoning": str}.
+  Output the JSON only.
+tool_schemas: []
+max_steps: 1
+max_tokens: 512
+timeout_s: 30
+scoring:
+  type: composite
+  data:
+    components:
+      - type: json_schema
+        weight: 0.3
+        data:
+          schema:
+            type: object
+            required: [value, unit, reasoning]
+            properties:
+              value: {type: number}
+              unit: {type: string}
+              reasoning: {type: string}
+      - type: exact_match
+        weight: 0.7
+        data:
+          field: value
+          expected: 687.5
+          tolerance: 1.0
+tags: [reasoning, math, units]

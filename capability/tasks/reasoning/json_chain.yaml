@@ -1,0 +1,54 @@
+id: reasoning/json_chain
+category: reasoning
+title: "Family tree relationship extraction"
+prompt: |
+  Read the following description and extract the family relationships.
+
+  "Alice is Bob's mother. Bob married Carol. They have two children: Dave and
+  Eve. Alice's husband (Bob's father) is Frank. Carol's parents are George and
+  Helen."
+
+  Return a JSON array of relationship objects, sorted alphabetically by the
+  "person" field. Each object: {"person": str, "relationships": [{"type": str,
+  "to": str}]}. Relationship types: "mother", "father", "spouse", "child",
+  "parent". Output the JSON only.
+tool_schemas: []
+max_steps: 1
+max_tokens: 1024
+timeout_s: 30
+scoring:
+  type: composite
+  data:
+    components:
+      - type: json_schema
+        weight: 0.3
+        data:
+          schema:
+            type: array
+            items:
+              type: object
+              required: [person, relationships]
+              properties:
+                person: {type: string}
+                relationships:
+                  type: array
+                  items:
+                    type: object
+                    required: [type, to]
+                    properties:
+                      type: {type: string}
+                      to: {type: string}
+      - type: rubric_judge
+        weight: 0.7
+        data:
+          must_identify:
+            - "Alice is Bob's mother"
+            - "Frank is Bob's father (Alice's husband)"
+            - "Bob and Carol are spouses"
+            - "Dave and Eve are children of Bob and Carol"
+            - "George and Helen are Carol's parents"
+          nice_to_have:
+            - "All persons listed: Alice, Bob, Carol, Dave, Eve, Frank, George, Helen"
+            - "Array is sorted by person name"
+          judge_prompt_template: general_rubric_v1
+tags: [reasoning, json, relationships]
